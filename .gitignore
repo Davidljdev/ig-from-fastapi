@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+env/
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Instagram sessions (VERY SENSITIVE)
+instaloader_session
+instaloader_*
+downloader/instaloader_*
+
+# Downloaded files
+videos/
+
+# OS files
+.DS_Store
