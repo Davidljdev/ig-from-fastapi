@@ -64,7 +64,9 @@ jobs:
 
       # 7️ Subir la carpeta de videos como artifact
       - name: Upload videos as artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v6
         with:
           name: instagram-videos        # nombre del artifact en GitHub
           path: downloader/videos/      # carpeta local que se subirá
+          retention-days: 3         # retención de artifact por días
+          compression-level: 0      # compresión rápida (útil si los videos son grandes)
