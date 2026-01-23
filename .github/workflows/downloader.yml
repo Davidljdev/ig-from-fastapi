@@ -1,0 +1,70 @@
+name: Downloader
+
+# Permite ejecución manual y programada
+on:
+  workflow_dispatch:     # Manual desde la UI de GitHub
+  schedule:
+    - cron: '23 23 * * *'  # 18:00 hora Perú = 23:00 UTC
+
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+
+    # Variables de entorno accesibles desde tu script
+    env:
+      IG_USERNAME: ${{ secrets.IG_USERNAME }}
+      INSTALOADER_SESSION_B64: ${{ secrets.INSTALOADER_SESSION_B64 }}
+      API_URL: ${{ secrets.API_URL }}
+      API_URL_GET: ${{ secrets.API_URL_GET }}
+
+    steps:
+      # 1 Clonar el repo
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      # 2 Configurar Python
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      # 3️ Instalar dependencias del subproyecto
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r downloader/requirements.txt
+
+      # 4️ Decodificar archivo de sesión Instaloader
+      - name: Decode Instaloader session
+        run: |
+          mkdir -p downloader
+          echo "$INSTALOADER_SESSION_B64" | base64 --decode > downloader/instaloader_davidljdev
+          ls -l downloader/  # solo para verificar que se creó correctamente
+
+      - name: Debug env (safe)
+        run: |
+          echo "Running script with the following environment:"
+          echo "IG_USERNAME is set? -> ${IG_USERNAME:+yes}"
+          echo "INSTALOADER_SESSION_B64 is set? -> ${INSTALOADER_SESSION_B64:+yes}"
+          echo "API_URL is set? -> ${API_URL:+yes}"
+          echo "API_URL_GET is set? -> ${API_URL_GET:+yes}"
+
+      # 5️ Espera aleatoria entre 0 y 120 min (solo para el schedule automático)
+      - name: Wait random delay (0-120 min)
+        if: github.event_name == 'schedule'
+        run: |
+          DELAY=$(( RANDOM % 121 * 60 ))  # segundos
+          echo "Waiting for $DELAY seconds..."
+          sleep $DELAY     
+
+      # 6️ Ejecutar tu script principal de descarga
+      - name: Run downloader
+        run: |
+          python downloader/main.py
+
+      # 7️ Subir la carpeta de videos como artifact
+      - name: Upload videos as artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: instagram-videos        # nombre del artifact en GitHub
+          path: downloader/videos/      # carpeta local que se subirá
