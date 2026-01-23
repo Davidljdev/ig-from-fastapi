@@ -2,6 +2,7 @@
 from obtener_urls import obtener_urls
 from descargar_videos import descargar_videos
 from eliminar_videos import eliminar_registros
+import sys
 
 if __name__ == "__main__":
     print("::group::*** Getting video URLs ...")
@@ -22,7 +23,9 @@ if __name__ == "__main__":
             print("::endgroup::")
         else:
             print("\nFailed to download videos.")
-            print("::endgroup::")        
+            print("::endgroup::")
+            sys.exit(1)        
     else:
         print("No URLs found to download.")
         print("::endgroup::")
+        sys.exit(1)

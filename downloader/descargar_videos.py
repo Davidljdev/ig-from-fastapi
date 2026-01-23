@@ -4,6 +4,7 @@ import re
 import shutil
 from pathlib import Path
 import instaloader
+import time
 
 # Carpeta donde se guardarán los videos
 DOWNLOAD_DIR = Path(__file__).parent / "videos"
@@ -82,8 +83,9 @@ def descargar_videos(urls: list):
                 print(f"\n")
             else:
                 print(f"Post {shortcode} not a video. Skipping.")
-
+            print("Waiting 5 seconds to avoid rate limiting...")
+            time.sleep(5)  # evitar rate limiting
         except Exception as e:
-            print(f"Error with {url}: {e}")
+            print(f"### Error with {url}: {e}")
             return False
     return True

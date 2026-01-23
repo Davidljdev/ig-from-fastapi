@@ -66,7 +66,7 @@ jobs:
       - name: Upload videos as artifact
         uses: actions/upload-artifact@v6
         with:
-          name: instagram-videos        # nombre del artifact en GitHub
+          name: ${{ github.run_id }}-${{ github.run_number }}-ig-videos
           path: downloader/videos/      # carpeta local que se subirá
           retention-days: 3         # retención de artifact por días
           compression-level: 0      # compresión rápida (útil si los videos son grandes)
